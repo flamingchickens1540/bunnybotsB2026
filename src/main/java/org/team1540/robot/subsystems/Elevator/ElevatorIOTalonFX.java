@@ -113,8 +113,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     }
 
     @Override
-    public void setElevatorSetpoint(Rotation2d rotations) {
-        leader.setControl(profiledPositionControl.withPosition(rotations.getRotations()));
+    public void setElevatorSetpoint(double positionMeters) {
+        leader.setControl(profiledPositionControl.withPosition(positionMeters));
         follower.setControl(followerControl);
     }
 

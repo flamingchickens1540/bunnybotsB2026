@@ -13,6 +13,7 @@ public interface ElevatorIO {
         public double[] elevatorStatorCurrentAmps;
         public double[] elevatorMotorTemp;
         public double[] elevatorPIDError;
+        public double positionMeters;
         public boolean atUpperLimit;
         public boolean atLowerLimit;
     }
@@ -21,7 +22,7 @@ public interface ElevatorIO {
 
     default void setElevatorFF(double kS, double kV, double kG) {}
 
-    default void setElevatorSetpoint(Rotation2d rotations) {}
+    default void setElevatorSetpoint(double positionMeters) {}
 
     default void setElevatorVoltage(double voltage) {}
 

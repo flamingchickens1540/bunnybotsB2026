@@ -2,10 +2,12 @@ package org.team1540.robot.subsystems.Elevator;
 
 import static org.team1540.robot.subsystems.Elevator.ElevatorConstants.*;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.function.DoubleSupplier;
 
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
 import org.team1540.robot.util.LoggedTunableNumber;
@@ -40,10 +42,6 @@ public class Elevator extends SubsystemBase {
         this.io = io;
     }
 
-    public Elevator createReal() {
-        return new Elevator(new ElevatorIOTalonFX());
-    }
-
     @Override
     public void periodic() {
         // Processing data
@@ -56,11 +54,69 @@ public class Elevator extends SubsystemBase {
         LoggedTunableNumber.ifChanged(hashCode(), () -> io.setElevatorPID(kP.get(), kI.get(), kD.get()), kP, kI, kD);
 
         leaderDisconnectedAlert.set(!inputs.elevatorConnected[0]);
-        leaderDisconnectedAlert.set(!inputs.elevatorConnected[1]);
+        followerDisconnectedAlert.set(!inputs.elevatorConnected[1]);
 
         // Logging data
         LoggedTracer.record("Elevator");
     }
+
+    public void setPosition(double positionMeters) {
+        io.setElevatorSetpoint(positionMeters);
+    }
+
+    @AutoLogOutput(key = "Elevator/AtSetpoint")
+    public boolean isAtSetpoint() {
+        return MathUtil.isNear(getSetpoint(), getPosition(), SETPOINT_TOLERANCE);
+    }
+
+    public void setVoltage(double voltage) {
+        io.setElevatorVoltage((((((((((((((voltage))))))))))))));
+    }
+
+    public void stop() {
+        io.setElevatorVoltage(0.0);
+    }
+
+    @AutoLogOutput(key = "Elevator/Setpoint")
+    public double getSetpoint() {
+        return 1;
+    }
+
+    public double timeToSetpoint(double setpoint) {
+        return io.;
+    }
+
+    @AutoLogOutput(key = "Elevator/TimeToSetpoint")
+    public double timeToSetpoint() {
+        return 1;
+    }
+
+    public double getPosition() {
+        return inputs.positionMeters;
+    }
+
+    public double getVelocity() {
+        return inputs.elevatorMotorVelocityRPS[0];
+    }
+
+    public void setBrakeMode(boolean isBrake) {
+        io.setBrakeMode(isBrake);
+    }
+
+    public boolean isAtUpperLimit() {
+        return inputs.atUpperLimit;
+    }
+
+    public boolean isAtLowerLimit() {
+        return inputs.atLowerLimit;
+    }
+
+
+    //creating different types of elevatorz
+    public Elevator createReal() {
+        return new Elevator(new ElevatorIOTalonFX());
+    }
+
 
     public Elevator createDummy() {
         return new Elevator(new ElevatorIO() {});
