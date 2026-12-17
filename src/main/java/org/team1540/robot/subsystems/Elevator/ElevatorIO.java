@@ -1,6 +1,5 @@
 package org.team1540.robot.subsystems.Elevator;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
 
 public interface ElevatorIO {

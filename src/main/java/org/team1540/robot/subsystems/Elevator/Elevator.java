@@ -6,7 +6,6 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.function.DoubleSupplier;
-
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
@@ -24,7 +23,6 @@ public class Elevator extends SubsystemBase {
             this.height = height;
         }
     }
-
 
     private final LoggedTunableNumber kP = new LoggedTunableNumber("Elevator/kP", KP);
     private final LoggedTunableNumber kI = new LoggedTunableNumber("Elevator/kI", KI);
@@ -83,7 +81,7 @@ public class Elevator extends SubsystemBase {
     }
 
     public double timeToSetpoint(double setpoint) {
-        return io.;
+        return 1;
     }
 
     @AutoLogOutput(key = "Elevator/TimeToSetpoint")
@@ -111,12 +109,10 @@ public class Elevator extends SubsystemBase {
         return inputs.atLowerLimit;
     }
 
-
-    //creating different types of elevatorz
+    // creating different types of elevatorz
     public Elevator createReal() {
         return new Elevator(new ElevatorIOTalonFX());
     }
-
 
     public Elevator createDummy() {
         return new Elevator(new ElevatorIO() {});
