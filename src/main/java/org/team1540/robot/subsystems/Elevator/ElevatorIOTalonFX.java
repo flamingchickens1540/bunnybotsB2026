@@ -15,7 +15,6 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.DigitalInput;
 
@@ -32,7 +31,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     private final StatusSignal<Double> leaderPIDError = leader.getClosedLoopError();
 
     private final StatusSignal<AngularVelocity> followerVelocityRPS = follower.getVelocity();
-    private final StatusSignal<Angle> followerPosition = leader.getPosition();
+    private final StatusSignal<Angle> followerPosition = follower.getPosition();
     private final StatusSignal<Voltage> followerAppliedVolts = follower.getMotorVoltage();
     private final StatusSignal<Current> followerSupplyCurrentAmps = follower.getSupplyCurrent();
     private final StatusSignal<Current> followerStatorCurrentAmps = follower.getStatorCurrent();
@@ -50,7 +49,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
 
     ElevatorIOTalonFX() {
         TalonFXConfiguration config = new TalonFXConfiguration();
-        config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
         Slot0Configs slot0 = config.Slot0;
         slot0.kP = KP;
@@ -113,8 +112,9 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     }
 
     @Override
-    public void setElevatorSetpoint(Rotation2d rotations) {
-        leader.setControl(profiledPositionControl.withPosition(rotations.getRotations()));
+    public void setElevatorSetpoint(double thing) {
+        System.out.println("go to: " + thing);
+        leader.setControl(profiledPositionControl.withPosition(thing));
         follower.setControl(followerControl);
     }
 
@@ -126,6 +126,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
 
     @Override
     public void updateInputs(ElevatorIOInputs inputs) {
+        System.out.println(leaderPosition.getValueAsDouble());
         StatusCode leaderStatus = BaseStatusSignal.refreshAll(
                 leaderPosition,
                 leaderVelocityRPS,

@@ -3,9 +3,9 @@ package org.team1540.robot.subsystems.Elevator;
 import static org.team1540.robot.subsystems.Elevator.ElevatorConstants.*;
 
 import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.function.DoubleSupplier;
-
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
 import org.team1540.robot.util.LoggedTunableNumber;
@@ -13,8 +13,8 @@ import org.team1540.robot.util.LoggedTunableNumber;
 public class Elevator extends SubsystemBase {
     public enum ElevatorStates {
         STOW(new LoggedTunableNumber("Elevator/Setpoints/Stow", 0)),
-        HALF(new LoggedTunableNumber("Elevator/Setpoints/Half", 1)),
-        FULL(new LoggedTunableNumber("Elevator/Setpoint/Full", 2));
+        HALF(new LoggedTunableNumber("Elevator/Setpoints/Half", 36)),
+        FULL(new LoggedTunableNumber("Elevator/Setpoint/Full", 72));
 
         final DoubleSupplier height;
 
@@ -22,7 +22,6 @@ public class Elevator extends SubsystemBase {
             this.height = height;
         }
     }
-
 
     private final LoggedTunableNumber kP = new LoggedTunableNumber("Elevator/kP", KP);
     private final LoggedTunableNumber kI = new LoggedTunableNumber("Elevator/kI", KI);
@@ -40,7 +39,7 @@ public class Elevator extends SubsystemBase {
         this.io = io;
     }
 
-    public Elevator createReal() {
+    public static Elevator createReal() {
         return new Elevator(new ElevatorIOTalonFX());
     }
 
@@ -64,5 +63,15 @@ public class Elevator extends SubsystemBase {
 
     public Elevator createDummy() {
         return new Elevator(new ElevatorIO() {});
+    }
+
+    public Command voltage(DoubleSupplier supplier) {
+        return this.runOnce(() -> {
+            io.setElevatorVoltage(supplier.getAsDouble() * 12);
+        });
+    }
+
+    public Command toPose(ElevatorStates states) {
+        return this.run(() -> io.setElevatorSetpoint(states.height.getAsDouble()));
     }
 }

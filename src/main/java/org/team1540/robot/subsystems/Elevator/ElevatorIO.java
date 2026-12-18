@@ -1,6 +1,5 @@
 package org.team1540.robot.subsystems.Elevator;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
 
 public interface ElevatorIO {
@@ -21,7 +20,7 @@ public interface ElevatorIO {
 
     default void setElevatorFF(double kS, double kV, double kG) {}
 
-    default void setElevatorSetpoint(Rotation2d rotations) {}
+    default void setElevatorSetpoint(double thing) {}
 
     default void setElevatorVoltage(double voltage) {}
 
