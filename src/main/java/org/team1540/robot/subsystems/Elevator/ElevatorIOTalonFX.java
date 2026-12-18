@@ -64,6 +64,12 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         motionMagicCfgs.MotionMagicCruiseVelocity = CRUISE_VELOCITY_MPS;
         motionMagicCfgs.MotionMagicAcceleration = MAX_ACCELERATION_MPS2;
 
+
+        config.CurrentLimits.SupplyCurrentLimitEnable = true;
+        config.CurrentLimits.SupplyCurrentLimit = SUPPLY_LIMIT_AMPS;
+        config.CurrentLimits.StatorCurrentLimitEnable = true;
+        config.CurrentLimits.StatorCurrentLimit = STATOR_LIMIT_AMPS;
+
         leader.getConfigurator().apply(config);
         follower.getConfigurator().apply(config);
         follower.setControl(followerControl);

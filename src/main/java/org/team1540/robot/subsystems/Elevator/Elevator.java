@@ -17,14 +17,14 @@ import org.team1540.robot.util.LoggedTracer;
 import org.team1540.robot.util.LoggedTunableNumber;
 
 public class Elevator extends SubsystemBase {
-    public enum ElevatorStates {
+    public enum ElevatorState {
         STOW(new LoggedTunableNumber("Elevator/Setpoints/Stow", 0)),
-        HALF(new LoggedTunableNumber("Elevator/Setpoints/Half", 1)),
-        FULL(new LoggedTunableNumber("Elevator/Setpoint/Full", 2));
+        HALF(new LoggedTunableNumber("Elevator/Setpoints/Half", 36)),
+        FULL(new LoggedTunableNumber("Elevator/Setpoint/Full", 72));
 
         final DoubleSupplier height;
 
-        ElevatorStates(DoubleSupplier height) {
+        ElevatorState(DoubleSupplier height) {
             this.height = height;
         }
     }
@@ -128,6 +128,37 @@ public class Elevator extends SubsystemBase {
     public boolean isAtLowerLimit() {
         return inputs.atLowerLimit;
     }
+    public void holdPosition() {
+        setPosition(inputs.positionMeters);
+    }
+
+    public void resetPosition(double positionMeters) {
+        io.resetPosition(positionMeters);
+    }
+
+    public Command commandToSetpoint(ElevatorState state) {
+        return (Commands.run(() -> setPosition(state.height.getAsDouble()), this)
+                .until(this::isAtSetpoint));
+    }
+
+    public Command manualCommand(DoubleSupplier input) {
+        return Commands.runEnd(() -> setVoltage(input.getAsDouble() * 12.0), this::holdPosition, this);
+    }
+
+    public Command runSetpointCommand(ElevatorState state) {
+        return Commands.run(() -> setPosition(state.height.getAsDouble()), this);
+    }
+
+    public Command zeroCommand() {
+        return Commands.deadline(
+                        Commands.waitUntil(() -> atBottom).andThen(Commands.waitSeconds(0.25)),
+                        commandToSetpoint(ElevatorState.STOW)
+                                .onlyIf(() -> getPosition() > ElevatorState.STOW.height.getAsDouble())
+                                .withTimeout(0.5)
+                                .andThen(Commands.runOnce(() -> setVoltage(-2.5), this)))
+                .andThen(Commands.runOnce(() -> resetPosition(0)), commandToSetpoint(ElevatorState.STOW));
+    }
+
 
     // creating different types of elevatorz
     public Elevator createReal() {
@@ -138,36 +169,5 @@ public class Elevator extends SubsystemBase {
         return new Elevator(new ElevatorIO() {});
     }
 
-    public void holdPosition() {
-        setPosition(inputs.positionMeters);
-    }
-
-    public void resetPosition(double positionMeters) {
-        io.resetPosition(positionMeters);
-    }
-
-    public Command commandToSetpoint(ElevatorStates state) {
-        return (Commands.run(() -> setPosition(state.height.getAsDouble()), this)
-                .until(this::isAtSetpoint));
-        //                .handleInterrupt(this::holdPosition);
-    }
-
-    public Command manualCommand(DoubleSupplier input) {
-        return Commands.runEnd(() -> setVoltage(input.getAsDouble() * 12.0), this::holdPosition, this);
-    }
-
-    public Command runSetpointCommand(ElevatorStates state) {
-        return Commands.run(() -> setPosition(state.height.getAsDouble()), this);
-    }
-
-    public Command zeroCommand() {
-        return Commands.deadline(
-                        Commands.waitUntil(() -> atBottom).andThen(Commands.waitSeconds(0.25)),
-                        commandToSetpoint(ElevatorStates.STOW)
-                                .onlyIf(() -> getPosition() > ElevatorStates.STOW.height.getAsDouble())
-                                .withTimeout(0.5)
-                                .andThen(Commands.runOnce(() -> setVoltage(-2.5), this)))
-                .andThen(Commands.runOnce(() -> resetPosition(0)), commandToSetpoint(ElevatorStates.STOW));
-    }
 
 }
