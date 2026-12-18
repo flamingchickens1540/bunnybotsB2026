@@ -20,6 +20,7 @@ public class RobotContainer {
 
         controller.a().whileTrue(elevator.toPose(Elevator.ElevatorStates.HALF));
         controller.b().whileTrue(elevator.toPose(Elevator.ElevatorStates.STOW));
+        controller.y().whileTrue(elevator.toPose(Elevator.ElevatorStates.FULL));
     }
 
     private void configureAutoRoutines() {}

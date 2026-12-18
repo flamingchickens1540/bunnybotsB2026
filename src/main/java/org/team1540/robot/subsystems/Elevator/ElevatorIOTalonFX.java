@@ -50,6 +50,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     ElevatorIOTalonFX() {
         TalonFXConfiguration config = new TalonFXConfiguration();
         config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        config.CurrentLimits.SupplyCurrentLimit = 60;
+        config.CurrentLimits.StatorCurrentLimit = 80;
 
         Slot0Configs slot0 = config.Slot0;
         slot0.kP = KP;
