@@ -28,4 +28,6 @@ public interface ElevatorIO {
     default void updateInputs(ElevatorIOInputs inputs) {}
 
     default void setBrakeMode(boolean isBrake) {}
+
+    default void resetPosition(double position) {}
 }

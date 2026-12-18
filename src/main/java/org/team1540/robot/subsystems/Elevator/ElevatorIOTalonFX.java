@@ -167,4 +167,9 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         }
         follower.setControl(followerControl);
     }
+
+    public void resetPosition(double position) {
+        leader.setPosition(position);
+        follower.setPosition(position);
+    }
 }

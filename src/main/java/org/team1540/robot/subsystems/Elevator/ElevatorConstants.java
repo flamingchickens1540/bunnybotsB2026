@@ -17,5 +17,6 @@ public class ElevatorConstants {
     public static final double CRUISE_VELOCITY_MPS = 0;
     public static final double MAX_ACCELERATION_MPS2 = 0;
 
-    public static final double SETPOINT_TOLERANCE = 0;
+    public static final double SETPOINT_TOLERANCE_M = 0.01;
+    public static final double MAX_HEIGHT_M = 0;
 }
