@@ -5,7 +5,7 @@ import org.littletonrobotics.junction.AutoLog;
 public interface ClawIO {
 
     @AutoLog
-    class ClawIOInputs{
+    class ClawIOInputs {
         public boolean connected = false;
         public double tempCelcius = 0;
         public double appliedVolts = 0;
@@ -13,7 +13,9 @@ public interface ClawIO {
         public double supplyCurrentAmps = 0;
     }
 
-    default void setVoltageLimited(double v){}
-    default void setVoltageDirect(double v){}
-    default void updateInputs(ClawIOInputs inputs){}
+    default void setVoltageLimited(double v) {}
+
+    default void setVoltageDirect(double v) {}
+
+    default void updateInputs(ClawIOInputs inputs) {}
 }
