@@ -28,6 +28,7 @@ public class RobotContainer {
         controller.y().whileTrue(elevator.toPose(Elevator.ElevatorStates.FULL));
         controller.leftTrigger().whileTrue(claw.in());
         controller.rightTrigger().whileTrue(claw.out());
+        controller.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
     }
 
     private void configureAutoRoutines() {}

@@ -7,6 +7,7 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -290,9 +291,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public Command teleopDriveCommand(XboxController controller) {
         double poop = Math.hypot(TunerConstants.FrontLeft.LocationX, TunerConstants.FrontLeft.LocationY);
         Supplier<SwerveRequest> req = () -> new SwerveRequest.FieldCentric()
-                .withVelocityX(controller.getLeftX() * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond))
-                .withVelocityY(controller.getLeftY() * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond))
-                .withRotationalRate(controller.getRightX() * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond) / poop);
+                .withVelocityX(MathUtil.applyDeadband(controller.getLeftX(), 0.1) * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond))
+                .withVelocityY(-MathUtil.applyDeadband(controller.getLeftY(), 0.1) * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond))
+                .withRotationalRate(
+                        -controller.getRightX() * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond) / poop);
         return applyRequest(req);
     }
     //
