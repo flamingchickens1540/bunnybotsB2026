@@ -12,15 +12,22 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.units.DistanceUnit;
+import edu.wpi.first.units.LinearVelocityUnit;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import java.util.Optional;
 import java.util.function.Supplier;
+
+import org.team1540.robot.generated.TunerConstants;
 import org.team1540.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 
 /**
@@ -284,4 +291,17 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public Optional<Pose2d> samplePoseAt(double timestampSeconds) {
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
+
+    public Command teleopDriveCommand(XboxController controller) {
+        double poop = Math.hypot(TunerConstants.FrontLeft.LocationX, TunerConstants.FrontLeft.LocationY);
+        Supplier<SwerveRequest> req = () -> new SwerveRequest.FieldCentric()
+                .withVelocityX(controller.getLeftX()* TunerConstants.kSpeedAt12Volts.in(MetersPerSecond))
+                .withVelocityY(controller.getLeftY()* TunerConstants.kSpeedAt12Volts.in(MetersPerSecond))
+                .withRotationalRate(controller.getRightX()*TunerConstants.kSpeedAt12Volts.in(MetersPerSecond)/poop);
+        return applyRequest(req);
+    }
+//
+//    public Command resetCommand() {
+//        return Commands.run();
+//    }
 }
