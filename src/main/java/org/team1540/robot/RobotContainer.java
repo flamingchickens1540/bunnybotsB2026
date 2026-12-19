@@ -4,8 +4,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.team1540.robot.subsystems.Elevator.Elevator;
+import org.team1540.robot.subsystems.claw.Claw;
 
 public class RobotContainer {
+    Claw claw = Claw.createReal();
     CommandXboxController controller = new CommandXboxController(0);
     Elevator elevator = Elevator.createReal();
 
@@ -21,6 +23,8 @@ public class RobotContainer {
         controller.a().whileTrue(elevator.toPose(Elevator.ElevatorStates.HALF));
         controller.b().whileTrue(elevator.toPose(Elevator.ElevatorStates.STOW));
         controller.y().whileTrue(elevator.toPose(Elevator.ElevatorStates.FULL));
+        controller.leftTrigger().whileTrue(claw.in());
+        controller.rightTrigger().whileTrue(claw.out());
     }
 
     private void configureAutoRoutines() {}
